@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Lark Mail Hub</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body data-pane="list">
+    <header>
+      <button
+        class="mobile square"
+        id="menu"
+        aria-label="显示邮箱"
+        data-icon="menu"
+      ></button>
+      <div class="brand">
+        <img src="/icon.svg" width="35" height="35" alt="" />Lark Mail Hub
+      </div>
+      <label class="search global"
+        ><i data-icon="search"></i>
+        <input
+          type="search"
+          id="query"
+          placeholder="搜索主题、发件人或邮箱"
+          aria-label="搜索已加载邮件"
+          autocomplete="off"
+        />
+        <kbd>Ctrl K</kbd>
+      </label>
+      <div class="tools">
+        <span id="mode" class="tag" hidden>演示模式</span>
+        <button
+          class="square"
+          id="theme"
+          title="切换深浅主题"
+          aria-label="切换深浅主题"
+          data-icon="moon"
+        ></button>
+        <button
+          class="square"
+          id="settings"
+          title="设置"
+          aria-label="设置"
+          data-icon="gear"
+        ></button>
+        <button class="primary" id="refresh" disabled data-icon="refresh">
+          <span>全部同步</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <aside id="sidebar">
+        <nav id="nav" aria-label="邮件分类">
+          <button class="active" data-nav="all" data-icon="inbox">
+            全部收件箱<b id="allCount"></b>
+          </button>
+          <button data-nav="unread" data-icon="mail">
+            未读邮件<b id="unreadCount"></b>
+          </button>
+          <button data-nav="files" data-icon="clip">带附件的邮件</button>
+          <button data-nav="issues" data-icon="alert">
+            异常邮箱<b id="badCount"></b>
+          </button>
+        </nav>
+        <div class="memberHeading">
+          组织成员 <span id="people"></span
+          ><button
+            id="membersRefresh"
+            class="square"
+            data-icon="refresh"
+            title="刷新成员"
+            aria-label="刷新成员"
+          ></button>
+        </div>
+        <label class="search people"
+          ><i data-icon="search"></i
+          ><input
+            type="search"
+            id="findMember"
+            aria-label="搜索成员"
+            placeholder="搜索姓名或邮箱"
+            autocomplete="off"
+        /></label>
+        <div id="members" class="scroll"></div>
+        <button id="connect" class="asideFoot" data-icon="shield">
+          只读访问<i data-icon="right"></i>
+        </button>
+      </aside>
+      <div
+        class="bar"
+        role="separator"
+        tabindex="0"
+        aria-label="调整成员栏宽度"
+        aria-orientation="vertical"
+        id="leftBar"
+      ></div>
+      <section id="mailbox">
+        <div class="listHead">
+          <div class="row">
+            <h1 id="listTitle">全部收件箱</h1>
+            <span class="tag" id="listCount">0</span>
+            <button
+              id="single"
+              class="square"
+              title="同步当前邮箱"
+              aria-label="同步当前邮箱"
+              data-icon="refresh"
+              hidden
+            ></button>
+            <button
+              id="sort"
+              class="square"
+              data-icon="sort"
+              title="最新在前，点击切换"
+              aria-label="最新在前，点击切换"
+            ></button>
+          </div>
+          <p id="boxTitle" hidden></p>
+          <div id="filters" class="row">
+            <label class="filter"
+              ><i data-icon="calendar"></i
+              ><select id="date" aria-label="日期筛选">
+                <option value="0">全部日期</option>
+                <option value="1">今天</option>
+                <option value="7">近 7 天</option>
+                <option value="30">近 30 天</option></select
+              ><i data-icon="down"></i
+            ></label>
+            <label class="filter" id="selectBox"
+              ><i data-icon="mail"></i
+              ><select id="address" aria-label="邮箱筛选">
+                <option value="">全部邮箱</option></select
+              ><i data-icon="down"></i
+            ></label>
+          </div>
+        </div>
+        <div class="scroll" id="messages" aria-label="邮件列表"></div>
+        <button id="more" data-icon="down">加载更多</button>
+      </section>
+      <div
+        class="bar"
+        role="separator"
+        tabindex="0"
+        aria-label="调整列表宽度"
+        aria-orientation="vertical"
+        id="rightBar"
+      ></div>
+      <article>
+        <div class="readerTools row">
+          <button
+            class="square mobile"
+            id="back"
+            data-icon="left"
+            aria-label="返回列表"
+          ></button>
+          <i data-icon="shield"></i><span>只读模式</span>
+          <button class="copy" id="copy" data-icon="copy" disabled>
+            复制正文
+          </button>
+          <button
+            class="square"
+            id="prev"
+            title="上一封"
+            aria-label="上一封"
+            data-icon="up"
+            disabled
+          ></button>
+          <button
+            class="square"
+            id="next"
+            title="下一封"
+            aria-label="下一封"
+            data-icon="down"
+            disabled
+          ></button>
+        </div>
+        <div id="reader" class="scroll"></div>
+      </article>
+    </main>
+    <footer>
+      <i id="signal"></i><span role="status" id="status">连接本机服务中</span>
+      <button id="stop" hidden>取消</button>
+      <span id="stats"></span><span id="range"></span><span id="recent"></span>
+    </footer>
+    <dialog id="prefs" aria-labelledby="settingsTitle">
+      <form id="config" autocomplete="off">
+        <div class="row">
+          <h2 id="settingsTitle">邮箱设置</h2>
+          <button
+            class="square"
+            type="button"
+            id="close"
+            aria-label="关闭设置"
+            data-icon="close"
+          ></button>
+        </div>
+        <p id="notice">Lark 国际版 · 企业自建应用</p>
+        <fieldset id="fields">
+          <label
+            >App ID<input
+              id="appId"
+              placeholder="cli_…"
+              required
+              maxlength="200"
+          /></label>
+          <label
+            >App Secret<input
+              id="secret"
+              type="password"
+              placeholder="仅在本机输入应用密钥"
+              autocomplete="new-password"
+              maxlength="2048"
+          /></label>
+          <label
+            >邮箱白名单 <small>可选，多个地址用逗号分隔</small
+            ><textarea
+              id="allow"
+              rows="2"
+              placeholder="留空以发现所有已授权邮箱"
+              maxlength="40000"
+            ></textarea>
+          </label>
+          <div class="fieldRow">
+            <label
+              >测试邮箱<input
+                type="email"
+                id="target"
+                placeholder="授权范围内的邮箱"
+            /></label>
+            <label
+              >自动刷新间隔（秒）<input
+                type="number"
+                id="interval"
+                min="0"
+                max="86400"
+                value="120"
+                required
+            /></label>
+          </div>
+          <small>设为 0 关闭自动刷新。默认仅在本次服务运行期间保留凭证。</small>
+          <div class="row">
+            <label class="check"
+              ><input type="checkbox" id="remember" />
+              记住凭证，下次自动连接</label
+            ><button type="button" id="forget">忘记凭证</button>
+          </div>
+          <small id="rememberHint" hidden
+            >密钥和加密文件保存在本机用户目录。仅在自己信任的设备上启用。</small
+          >
+          <div class="row">
+            <label class="check"
+              ><input type="checkbox" id="cache" /> 在本机缓存邮件元数据</label
+            ><button type="button" id="clear">清除缓存</button>
+          </div>
+        </fieldset>
+        <div id="testResults" aria-live="polite"></div>
+        <div id="formStatus" role="status"></div>
+        <div class="row actions">
+          <button type="button" id="cancelTask" hidden>取消任务</button>
+          <button type="submit" id="test" class="secondary">测试连接</button>
+          <button type="submit" id="save" class="primary">保存并同步</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="lock">
+      <form id="unlock" autocomplete="off">
+        <h2>打开本机邮箱</h2>
+        <p>请粘贴启动终端中显示的本机专用链接，或直接在浏览器中打开该链接。</p>
+        <label
+          >本机链接<input id="link" type="password" autocomplete="off" required
+        /></label>
+        <p id="lockError"></p>
+        <button class="primary">继续</button>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
